@@ -3,10 +3,8 @@ package mentor1.menu;
 import mentor1.repository.*;
 import mentor1.service.EquipmentService;
 import mentor1.service.UserService;
-import mentor1.utils.Menu;
 import mentor1.utils.DisplayReadWriter;
 import mentor1.utils.DisplayReadWriterImpl;
-import mentor1.utils.MenuNavigator;
 
 public class MainMenu implements Menu {
     private final MenuContext context;
@@ -32,7 +30,7 @@ public class MainMenu implements Menu {
         this.context = new MenuContext(userService, equipmentService, displayReadWriter, menuNavigator);
 
         this.userMenu = new UserMenu(context);
-        this.equipmentMenu = new EquipmentMenu(equipmentService);
+        this.equipmentMenu = new EquipmentMenu(context);
     }
 
     public static MainMenu getInstance() {

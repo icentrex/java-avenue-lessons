@@ -1,4 +1,4 @@
-package mentor1.utils;
+package mentor1.menu;
 
 public interface Menu {
     String getInfo();

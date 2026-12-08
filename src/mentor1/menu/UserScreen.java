@@ -3,7 +3,6 @@ package mentor1.menu;
 import mentor1.model.Equipment;
 import mentor1.model.User;
 import mentor1.service.UpdateResult;
-import mentor1.utils.Menu;
 
 import java.util.List;
 import java.util.Optional;

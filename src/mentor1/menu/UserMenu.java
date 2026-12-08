@@ -1,7 +1,6 @@
 package mentor1.menu;
 
 import mentor1.model.User;
-import mentor1.utils.Menu;
 
 import java.util.List;
 import java.util.Objects;
