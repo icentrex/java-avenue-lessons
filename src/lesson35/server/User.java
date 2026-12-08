@@ -1,4 +1,4 @@
-package lesson35;
+package lesson35.server;
 
 import java.net.Socket;
 

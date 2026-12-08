@@ -1,7 +1,5 @@
 package lesson35.server;
 
-import lesson35.User;
-
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
