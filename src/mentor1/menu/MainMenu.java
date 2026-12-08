@@ -9,7 +9,8 @@ import mentor1.utils.DisplayReadWriterImpl;
 import mentor1.utils.MenuNavigator;
 
 public class MainMenu implements Menu {
-    private final MenuNavigator navigation;
+    private final MenuContext context;
+    private final MenuNavigator menuNavigator;
     private static MainMenu instance;
     private final UserMenu userMenu;
     private final EquipmentMenu equipmentMenu;
@@ -18,8 +19,8 @@ public class MainMenu implements Menu {
     private final DisplayReadWriterImpl displayReadWriter;
 
     private MainMenu() {
-        displayReadWriter = new DisplayReadWriterImpl();
-        this.navigation = new MenuNavigator(displayReadWriter);
+        this.displayReadWriter = new DisplayReadWriterImpl();
+        this.menuNavigator = new MenuNavigator(displayReadWriter);
 
         UserRepository userRepository = new UserRepositoryInMemory();
         EquipmentTypeRepository equipmentTypeRepository = new EquipmentTypeRepositoryInMemory();
@@ -28,7 +29,9 @@ public class MainMenu implements Menu {
         this.equipmentService = new EquipmentService(equipmentRepository, equipmentTypeRepository);
         this.userService = new UserService(userRepository, equipmentService);
 
-        this.userMenu = new UserMenu(userService);
+        this.context = new MenuContext(userService, equipmentService, displayReadWriter, menuNavigator);
+
+        this.userMenu = new UserMenu(context);
         this.equipmentMenu = new EquipmentMenu(equipmentService);
     }
 
@@ -40,15 +43,15 @@ public class MainMenu implements Menu {
     }
 
     public void run() {
-        navigation.run(this);
+        menuNavigator.run(this);
     }
 
     public DisplayReadWriter getDisplayReadWriter() {
         return displayReadWriter;
     }
 
-    public MenuNavigator getNavigation() {
-        return navigation;
+    public MenuNavigator getMenuNavigator() {
+        return menuNavigator;
     }
 
     public UserService getUserService() {
@@ -77,8 +80,8 @@ public class MainMenu implements Menu {
     @Override
     public String execute(String commandNumber) {
         switch (commandNumber) {
-            case "1" -> navigation.open(userMenu);
-            case "2" -> navigation.open(equipmentMenu);
+            case "1" -> menuNavigator.open(userMenu);
+            case "2" -> menuNavigator.open(equipmentMenu);
             case "0" -> {
                 return "EXIT";
             }

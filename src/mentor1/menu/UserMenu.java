@@ -1,7 +1,6 @@
 package mentor1.menu;
 
 import mentor1.model.User;
-import mentor1.service.UserService;
 import mentor1.utils.Menu;
 
 import java.util.List;
@@ -9,16 +8,16 @@ import java.util.Objects;
 import java.util.Optional;
 
 public final class UserMenu implements Menu {
-    private final UserService userService;
+    private final MenuContext context;
 
-    public UserMenu(UserService userService) {
-        this.userService = userService;
+    public UserMenu(MenuContext context) {
+        this.context = context;
     }
 
     private void showUsersList() {
-        List<User> usersList = userService.getUsersList();
+        List<User> usersList = context.userService().getUsersList();
         if (usersList.isEmpty()) {
-            MainMenu.getInstance().getDisplayReadWriter().write(List.of("Список пользователей пуст"));
+            context.displayReadWriter().write(List.of("Список пользователей пуст"));
             return;
         }
 
@@ -28,7 +27,7 @@ public final class UserMenu implements Menu {
                         user.getName(),
                         user.getPhone()))
                 .toList();
-        MainMenu.getInstance().getDisplayReadWriter().write(formatted);
+        context.displayReadWriter().write(formatted);
     }
 
     @Override
@@ -53,38 +52,34 @@ public final class UserMenu implements Menu {
         switch (commandNumber) {
             //Создать пользователя
             case "1" -> {
-                String name = MainMenu.getInstance().getDisplayReadWriter()
+                String name = context.displayReadWriter()
                         .writeAndRead(List.of("Введите имя пользователя:"));
-                String phone = MainMenu.getInstance().getDisplayReadWriter()
+                String phone = context.displayReadWriter()
                         .writeAndRead(List.of("Введите телефон пользователя:"));
 
-                Optional<User> createUserResult = userService.createUser(name, phone);
+                Optional<User> createUserResult = context.userService().createUser(name, phone);
                 if (createUserResult.isEmpty()) {
-                    MainMenu.getInstance().getDisplayReadWriter()
-                            .write(List.of("Пользователь с таким телефоном уже существует!"));
+                    context.displayReadWriter().write(List.of("Пользователь с таким телефоном уже существует!"));
                     return "";
                 }
 
-                MainMenu.getInstance().getNavigation().open(createUserResult.get());
-                MainMenu.getInstance().getDisplayReadWriter()
-                        .write(List.of("Пользователь создан и выбран."));
+                context.menuNavigator().open(new UserScreen(createUserResult.get(), context));
+                context.displayReadWriter().write(List.of("Пользователь создан и выбран."));
             }
             //Выбрать пользователя
             case "2" -> {
                 showUsersList();
-                Optional<Integer> userId = MainMenu.getInstance().getDisplayReadWriter()
-                        .writeAndReadInt(List.of("Введите id пользователя:"));
+                Optional<Integer> userId = context.displayReadWriter().writeAndReadInt(List.of("Введите id пользователя:"));
                 if (userId.isEmpty()) {
                     return "";
                 }
-                Optional<User> findUserResult = userService.findUserById(userId.get());
+                Optional<User> findUserResult = context.userService().findUserById(userId.get());
 
                 if (findUserResult.isEmpty()) {
-                    MainMenu.getInstance().getDisplayReadWriter()
-                            .write(List.of("Пользователя с таким ID не существует"));
+                    context.displayReadWriter().write(List.of("Пользователя с таким ID не существует"));
                     return "";
                 }
-                MainMenu.getInstance().getNavigation().open(findUserResult.get());
+                context.menuNavigator().open(new UserScreen(findUserResult.get(), context));
             }
             //Выход в меню пользователей
             case "9" -> {
@@ -94,28 +89,27 @@ public final class UserMenu implements Menu {
             case "0" -> {
                 return "EXIT";
             }
-            default -> MainMenu.getInstance().getDisplayReadWriter()
-                    .write(List.of("Команды не существует. Попробуйте еще раз!"));
+            default -> context.displayReadWriter().write(List.of("Команды не существует. Попробуйте еще раз!"));
         }
         return "";
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (obj == this) return true;
-        if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (UserMenu) obj;
-        return Objects.equals(this.userService, that.userService);
+    public String toString() {
+        return "UserMenu{" +
+                "context=" + context +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        UserMenu userMenu = (UserMenu) o;
+        return Objects.equals(context, userMenu.context);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(userService);
-    }
-
-    @Override
-    public String toString() {
-        return "UserMenu[" +
-                "userService=" + userService + ']';
+        return Objects.hashCode(context);
     }
 }

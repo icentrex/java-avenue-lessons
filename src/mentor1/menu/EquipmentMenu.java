@@ -103,7 +103,7 @@ public final class EquipmentMenu implements Menu {
                     return "";
                 }
 
-                MainMenu.getInstance().getNavigation().open(createEquipmentResult.get());
+                MainMenu.getInstance().getMenuNavigator().open(createEquipmentResult.get());
                 MainMenu.getInstance().getDisplayReadWriter()
                         .write(List.of("Техника добавлена и выбрана!"));
             }
@@ -123,7 +123,7 @@ public final class EquipmentMenu implements Menu {
                             .write(List.of("Техника с таким ID не существует"));
                     return "";
                 }
-                MainMenu.getInstance().getNavigation().open(findEquipmentResult.get());
+                MainMenu.getInstance().getMenuNavigator().open(findEquipmentResult.get());
             }
             case "9" -> {
                 return "BACK";
