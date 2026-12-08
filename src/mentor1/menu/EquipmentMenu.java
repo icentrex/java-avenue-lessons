@@ -40,14 +40,22 @@ public final class EquipmentMenu implements Menu {
 
     @Override
     public String getCommands() {
-        showEquipmentsList();
-        return """
-                Доступные команды:
-                1 - Добавить технику
-                2 - Выбрать технику
-                9 - Назад
-                0 - Выход из программы
-                """;
+        if (context.equipmentService().getEquipmentsList().isEmpty()) {
+            return """
+                    Доступные команды:
+                    1 - Добавить технику
+                    9 - Назад
+                    0 - Выход из программы
+                    """;
+        } else {
+            return """
+                    Доступные команды:
+                    1 - Добавить технику
+                    2 - Выбрать технику
+                    9 - Назад
+                    0 - Выход из программы
+                    """;
+        }
     }
 
     @Override

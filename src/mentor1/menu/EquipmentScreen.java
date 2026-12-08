@@ -38,6 +38,7 @@ public final class EquipmentScreen implements Menu {
                         equipment.getEquipmentType(),
                         equipment.getBrandName(),
                         equipment.getSerialNumber(),
+                        //todo проверить юзера на НПЕ
                         equipment.getUser());
     }
 
@@ -92,19 +93,20 @@ public final class EquipmentScreen implements Menu {
                     return "";
                 }
 
-                if (!context.equipmentService().assignEquipment(findUserResult.get(), equipment.getId())) {
+                if (context.equipmentService().assignEquipment(findUserResult.get(), equipment.getId())) {
+                    equipment.setUser(findUserResult.get());
+                    context.displayReadWriter().write(List.of("Техника закреплена"));
+                } else {
                     context.displayReadWriter().write(List.of("Не удалось закрепить технику. Техническая ошибка"));
-                    return "";
                 }
-                context.displayReadWriter().write(List.of("Техника закреплена"));
-
             }
             //Открепить технику
             case "2" -> {
-                if (!context.equipmentService().detachEquipment(equipment.getId())) {
-                    context.displayReadWriter().write(List.of("Не удалось открепить технику. Техническая ошибка"));
-                } else {
+                if (context.equipmentService().detachEquipment(equipment.getId())) {
+                    equipment.setUser(null);
                     context.displayReadWriter().write(List.of("Техника откреплена"));
+                } else {
+                    context.displayReadWriter().write(List.of("Не удалось открепить технику. Техническая ошибка"));
                 }
             }
             //Изменить технику

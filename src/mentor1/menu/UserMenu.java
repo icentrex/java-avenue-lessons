@@ -16,12 +16,12 @@ public final class UserMenu implements Menu {
     private void showUsersList() {
         List<User> usersList = context.userService().getUsersList();
         if (usersList.isEmpty()) {
-            context.displayReadWriter().write(List.of("Список пользователей пуст"));
+            context.displayReadWriter().write(List.of("Список пользователей пустой"));
             return;
         }
 
         List<String> formatted = usersList.stream()
-                .map(user -> String.format("userId = %s, name = %s, phone = %s%n",
+                .map(user -> String.format("userId = %s, name = %s, phone = %s",
                         user.getId(),
                         user.getName(),
                         user.getPhone()))
@@ -37,13 +37,22 @@ public final class UserMenu implements Menu {
     @Override
     public String getCommands() {
         showUsersList();
-        return """
-                Доступные команды:
-                1 - Создать пользователя
-                2 - Выбрать пользователя
-                9 - Назад
-                0 - Выход из программы
-                """;
+        if (context.userService().getUsersList().isEmpty()) {
+            return """
+                    Доступные команды:
+                    1 - Создать пользователя
+                    9 - Назад
+                    0 - Выход из программы
+                    """;
+        } else {
+            return """
+                    Доступные команды:
+                    1 - Создать пользователя
+                    2 - Выбрать пользователя
+                    9 - Назад
+                    0 - Выход из программы
+                    """;
+        }
     }
 
     @Override

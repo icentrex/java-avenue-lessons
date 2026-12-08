@@ -1,63 +1,18 @@
 package mentor1.menu;
 
-import mentor1.repository.*;
-import mentor1.service.EquipmentService;
-import mentor1.service.UserService;
-import mentor1.utils.DisplayReadWriter;
-import mentor1.utils.DisplayReadWriterImpl;
-
-public class MainMenu implements Menu {
-    private final MenuContext context;
+public final class MainMenu implements Menu {
     private final MenuNavigator menuNavigator;
-    private static MainMenu instance;
-    private final UserMenu userMenu;
-    private final EquipmentMenu equipmentMenu;
-    private final UserService userService;
-    private final EquipmentService equipmentService;
-    private final DisplayReadWriterImpl displayReadWriter;
+    private final Menu userMenu;
+    private final Menu equipmentMenu;
 
-    private MainMenu() {
-        this.displayReadWriter = new DisplayReadWriterImpl();
-        this.menuNavigator = new MenuNavigator(displayReadWriter);
-
-        UserRepository userRepository = new UserRepositoryInMemory();
-        EquipmentTypeRepository equipmentTypeRepository = new EquipmentTypeRepositoryInMemory();
-        EquipmentRepository equipmentRepository = new EquipmentRepositoryInMemory();
-
-        this.equipmentService = new EquipmentService(equipmentRepository, equipmentTypeRepository);
-        this.userService = new UserService(userRepository, equipmentService);
-
-        this.context = new MenuContext(userService, equipmentService, displayReadWriter, menuNavigator);
-
-        this.userMenu = new UserMenu(context);
-        this.equipmentMenu = new EquipmentMenu(context);
-    }
-
-    public static MainMenu getInstance() {
-        if (instance == null) {
-            instance = new MainMenu();
-        }
-        return instance;
+    public MainMenu(MenuNavigator menuNavigator, Menu userMenu, Menu equipmentMenu) {
+        this.menuNavigator = menuNavigator;
+        this.userMenu = userMenu;
+        this.equipmentMenu = equipmentMenu;
     }
 
     public void run() {
         menuNavigator.run(this);
-    }
-
-    public DisplayReadWriter getDisplayReadWriter() {
-        return displayReadWriter;
-    }
-
-    public MenuNavigator getMenuNavigator() {
-        return menuNavigator;
-    }
-
-    public UserService getUserService() {
-        return userService;
-    }
-
-    public EquipmentService getEquipmentService() {
-        return equipmentService;
     }
 
     @Override
@@ -83,7 +38,9 @@ public class MainMenu implements Menu {
             case "0" -> {
                 return "EXIT";
             }
-            default -> System.out.println("Команды не существует. Попробуйте еще раз!");
+            default -> {
+                return "Команды не существует. Попробуйте еще раз!";
+            }
         }
         return "";
     }
